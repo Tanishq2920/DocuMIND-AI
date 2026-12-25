@@ -1,0 +1,48 @@
+[
+    {
+        "role": "user",
+        "content": "hey tell me about the report memebrs "
+    },
+    {
+        "role": "user",
+        "content": "hey?"
+    },
+    {
+        "role": "assistant",
+        "content": "I could not find the answer in the uploaded documents.",
+        "sources": [
+            "minor report_merged.pdf — Page 18",
+            "minor report_merged.pdf — Page 33",
+            "minor report_merged.pdf — Page 26",
+            "minor report_merged.pdf — Page 7"
+        ]
+    },
+    {
+        "role": "user",
+        "content": "hey tell me about the report memebrs"
+    },
+    {
+        "role": "assistant",
+        "content": "The report members are community members who can submit basic symptom reports and water-source updates. These channels are intended to improve the availability of locality-level observations.",
+        "sources": [
+            "minor report_merged.pdf — Page 10",
+            "minor report_merged.pdf — Page 21",
+            "minor report_merged.pdf — Page 40",
+            "minor report_merged.pdf — Page 13"
+        ]
+    },
+    {
+        "role": "user",
+        "content": "what is the topic of the pdf?"
+    },
+    {
+        "role": "assistant",
+        "content": "The topic of the PDF is Machine-Learning Pipeline.",
+        "sources": [
+            "minor report_merged.pdf — Page 10",
+            "minor report_merged.pdf — Page 8",
+            "minor report_merged.pdf — Page 19",
+            "minor report_merged.pdf — Page 46"
+        ]
+    }
+]
