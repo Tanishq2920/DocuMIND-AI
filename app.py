@@ -12,7 +12,6 @@ from langchain_ollama import OllamaEmbeddings, ChatOllama
 from langchain_chroma import Chroma
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.documents import Document
 from langchain_classic.retrievers import MultiQueryRetriever
 
 from langchain_community.document_loaders import (
@@ -102,7 +101,6 @@ st.markdown("""
 # =====================================================
 
 DATA_DIR = Path("user_data")
-
 DATA_DIR.mkdir(exist_ok=True)
 
 OLLAMA_URL = "http://localhost:11434"
@@ -306,32 +304,33 @@ def process_documents(
             documents = load_uploaded_document(uploaded_file)
 
             if not documents:
-                st.warning(f"No text found in {filename}.")
-                continue
+                raise ValueError(
+                    f"No text found in {filename}."
+                )
 
-            # Unique ID for each uploaded document
             source_id = str(uuid.uuid4())
 
-            # Store document preview
             preview = "\n\n".join(
                 doc.page_content for doc in documents
             )
 
-            # Split into chunks
             chunks = splitter.split_documents(documents)
 
             if not chunks:
-                st.warning(f"No usable text chunks in {filename}.")
-                continue
+                raise ValueError(
+                    f"No usable text chunks in {filename}."
+                )
 
-            # Add metadata to every chunk
+            # Add metadata
+
             for chunk in chunks:
 
                 chunk.metadata["source"] = filename
 
                 chunk.metadata["source_id"] = source_id
 
-            # Add chunks in small batches
+            # Add chunks in batches
+
             batch_size = 4
 
             for start in range(0, len(chunks), batch_size):
@@ -350,7 +349,8 @@ def process_documents(
                     f"{completed}/{len(chunks)} chunks"
                 )
 
-            # Save document information
+            # Save manifest
+
             manifest[source_id] = {
                 "filename": filename,
                 "chunks": len(chunks),
@@ -363,12 +363,8 @@ def process_documents(
                 (file_index + 1) / total_files
             )
 
-        except Exception as error:
-
-         st.error(f"Error processing {filename}: {error}")
-
-         with st.expander("View technical error details"):
-          st.code(traceback.format_exc())
+        except Exception:
+            raise
 
     status.success("Document processing completed!")
 
@@ -527,14 +523,19 @@ if not workspace:
     st.error("Please enter a valid workspace name.")
     st.stop()
 
+
 if "active_workspace" not in st.session_state:
+
     st.session_state.active_workspace = workspace
+
 
 if st.session_state.active_workspace != workspace:
 
     st.session_state.active_workspace = workspace
 
     st.session_state.chat_history = load_chat_history(workspace)
+
+    st.session_state.pop("vectorstore", None)
 
     st.rerun()
 
@@ -563,9 +564,13 @@ if "embeddings" not in st.session_state:
                 st.session_state.ranker
             ) = load_models()
 
-        except Exception as error:
+        except Exception:
 
-            st.error(f"Could not load models: {error}")
+            st.error("Could not load AI models.")
+
+            with st.expander("Technical error details", expanded=True):
+                st.code(traceback.format_exc())
+
             st.stop()
 
 
@@ -585,9 +590,13 @@ if "vectorstore" not in st.session_state:
             embeddings
         )
 
-    except Exception as error:
+    except Exception:
 
-        st.error(f"Could not load vector database: {error}")
+        st.error("Could not load vector database.")
+
+        with st.expander("Technical error details", expanded=True):
+            st.code(traceback.format_exc())
+
         st.stop()
 
 
@@ -638,9 +647,12 @@ if manifest:
 
                     st.rerun()
 
-                except Exception as error:
+                except Exception:
 
-                    st.error(f"Could not remove document: {error}")
+                    st.error("Could not remove document.")
+
+                    with st.expander("Technical error details"):
+                        st.code(traceback.format_exc())
 
 else:
 
@@ -710,7 +722,10 @@ if preview_id and preview_id in manifest:
 # 17. DOCUMENT UPLOAD
 # =====================================================
 
-with st.expander("➕ Upload Documents", expanded=not bool(manifest)):
+with st.expander(
+    "➕ Upload Documents",
+    expanded=not bool(manifest)
+):
 
     st.markdown(
         "Upload PDF, DOCX or TXT files. "
@@ -735,17 +750,32 @@ with st.expander("➕ Upload Documents", expanded=not bool(manifest)):
 
         else:
 
-            with st.spinner("Processing your documents..."):
+            try:
 
-                manifest = process_documents(
-                    uploaded_files,
-                    workspace,
-                    vectorstore
+                with st.spinner("Processing your documents..."):
+
+                    manifest = process_documents(
+                        uploaded_files,
+                        workspace,
+                        vectorstore
+                    )
+
+                st.success("Your documents are ready!")
+
+                st.rerun()
+
+            except Exception as error:
+
+                st.error(
+                    f"Document processing failed: {error}"
                 )
 
-            st.success("Your documents are ready!")
+                with st.expander(
+                    "View complete error details",
+                    expanded=True
+                ):
 
-            st.rerun()
+                    st.code(traceback.format_exc())
 
 
 # =====================================================
@@ -810,8 +840,6 @@ with clear_col:
         st.rerun()
 
 
-# Display previous messages
-
 for message in st.session_state.chat_history:
 
     with st.chat_message(message["role"]):
@@ -843,7 +871,6 @@ if query:
 
     else:
 
-        # Display user question
         st.session_state.chat_history.append({
             "role": "user",
             "content": query
@@ -890,7 +917,6 @@ if query:
 
                     answer = st.write_stream(response_stream)
 
-                # Collect source names
                 sources = []
 
                 for doc in relevant_docs:
@@ -924,7 +950,6 @@ if query:
 
                             st.write(f"• {source}")
 
-            # Save assistant response
             st.session_state.chat_history.append({
                 "role": "assistant",
                 "content": answer,
@@ -936,16 +961,20 @@ if query:
                 st.session_state.chat_history
             )
 
-        except Exception as error:
+        except Exception:
 
-            st.error(f"Something went wrong: {error}")
+            st.error("Something went wrong.")
 
-            # Save the conversation only after a successful response
+            with st.expander(
+                "View complete error details",
+                expanded=True
+            ):
+
+                st.code(traceback.format_exc())
+
             if (
                 st.session_state.chat_history
                 and st.session_state.chat_history[-1]["role"] == "user"
             ):
 
                 st.session_state.chat_history.pop()
-
-        st.rerun()
