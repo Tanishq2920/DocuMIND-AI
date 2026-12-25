@@ -3,6 +3,7 @@ import os
 import re
 import json
 import uuid
+import traceback
 import tempfile
 
 from pathlib import Path
@@ -364,9 +365,10 @@ def process_documents(
 
         except Exception as error:
 
-            st.error(
-                f"Error processing {filename}: {error}"
-            )
+         st.error(f"Error processing {filename}: {error}")
+
+         with st.expander("View technical error details"):
+          st.code(traceback.format_exc())
 
     status.success("Document processing completed!")
 
