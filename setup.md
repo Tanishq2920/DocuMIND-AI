@@ -1,246 +1,225 @@
-# DocuMind AI – Setup Guide
+# DocuMind AI – Installation & Setup Guide
 
-A local, document-based AI assistant that allows users to upload PDF, DOCX, and TXT files and ask questions about their content.
+DocuMind AI is a locally running AI-powered document assistant. It allows you to upload PDF, DOCX and TXT files and ask questions about their contents.
 
-## Features
+It uses:
+- **Streamlit** – User interface
+- **Ollama** – Runs AI models locally
+- **Qwen 2.5 (0.5B)** – Generates answers
+- **Nomic Embed Text** – Converts text into embeddings
+- **ChromaDB** – Stores document embeddings
+- **LangChain** – Manages the RAG pipeline
+- **FlashRank** – Improves document retrieval through reranking
 
-- Upload multiple PDF, DOCX, and TXT documents.
-- Extract and process document content.
-- Split documents into manageable text chunks.
-- Generate embeddings using Nomic Embed Text.
-- Store embeddings in persistent ChromaDB.
-- MultiQueryRetriever for improved document retrieval.
-- MMR (Maximum Marginal Relevance) retrieval.
-- FlashRank for document chunk reranking.
-- Qwen 2.5 for local answer generation.
-- Streaming AI responses.
-- Document preview and individual document deletion.
-- Persistent document collections.
-- Persistent chat history.
-- Workspace-based document management.
+All document processing and AI inference happen locally on your computer.
 
-## Technology Stack
+---
 
-| Component | Technology |
-|---|---|
-| Frontend | Streamlit |
-| Backend | Python |
-| LLM | Qwen 2.5 0.5B |
-| Embedding Model | Nomic Embed Text |
-| Vector Database | ChromaDB |
-| RAG Framework | LangChain |
-| Retrieval | MultiQueryRetriever + MMR |
-| Reranking | FlashRank |
-| Local Model Runtime | Ollama |
+## 1. Prerequisites
 
-## Prerequisites
+Before starting, make sure you have:
 
-Install the following:
+- Windows 10 or Windows 11
+- Python 3.11 or compatible version
+- Git installed
+- An internet connection for initial setup
+- Sufficient disk space for Python packages and AI models
 
-1. Python 3.10 or higher.
-2. Ollama.
-3. Git.
+You do not need a GPU. However, performance depends on your computer's hardware.
 
-Download Ollama:
+## 2. Install Python
 
-https://ollama.com/download
+1. Visit https://www.python.org/downloads/
+2. Download Python.
+3. Run the installer.
+4. Make sure to check **Add Python to PATH**.
+5. Complete the installation.
 
-Download Python:
+Verify the installation in PowerShell:
 
-https://www.python.org/downloads/
+```powershell
+python --version
+```
 
-## 1. Clone the Repository
+## 3. Install Ollama
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+Ollama allows you to run AI models directly on your computer.
+
+1. Visit https://ollama.com/download
+2. Download Ollama for Windows.
+3. Install and launch it.
+
+Open PowerShell and download the required models:
+
+```powershell
+ollama pull qwen2.5:0.5b
+```
+
+```powershell
+ollama pull nomic-embed-text
+```
+
+Verify that both models are installed:
+
+```powershell
+ollama list
+```
+
+Keep Ollama running while using DocuMind AI.
+
+## 4. Clone the Repository
+
+Open PowerShell and navigate to the folder where you want to store the project.
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/Tanishq2920/DocuMIND-AI.git
 ```
 
 Navigate into the project:
 
-```bash
-cd YOUR_PROJECT_NAME
+```powershell
+cd DocuMIND-AI
 ```
 
-## 2. Create a Virtual Environment
+## 5. Create a Virtual Environment
 
-Windows:
+A virtual environment keeps the project's Python dependencies separate from other Python projects.
+
+Create it:
 
 ```powershell
-python -m venv .venv
+python -m venv venv
 ```
 
 Activate it:
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+.\venv\Scripts\Activate.ps1
 ```
 
-Linux/macOS:
+If PowerShell blocks activation, run:
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-## 3. Install Dependencies
+Then activate the environment again.
 
-```bash
+## 6. Install Dependencies
+
+Install all required Python packages:
+
+```powershell
 pip install -r requirements.txt
 ```
 
-## 4. Install Local AI Models
+Wait until the installation finishes.
 
-Make sure Ollama is installed and running.
+## 7. Run DocuMind AI
 
-Pull the Qwen model:
+Make sure Ollama is running and both models are downloaded.
 
-```bash
-ollama pull qwen2.5:0.5b
-```
+Start the application:
 
-Pull the embedding model:
-
-```bash
-ollama pull nomic-embed-text
-```
-
-Verify installed models:
-
-```bash
-ollama list
-```
-
-Expected models:
-
-```text
-qwen2.5:0.5b
-nomic-embed-text
-```
-
-Ollama runs locally at:
-
-```text
-http://localhost:11434
-```
-
-## 5. Run the Application
-
-From the project directory:
-
-```bash
+```powershell
 streamlit run app.py
 ```
 
-Open the application:
+Your browser should automatically open the application.
 
-```text
+If it does not, open:
+
 http://localhost:8501
-```
 
-## 6. How to Use
+## 8. How to Use
 
-1. Open DocuMind AI.
-2. Enter a workspace name.
-3. Upload one or multiple PDF, DOCX, or TXT documents.
-4. Click Process Documents.
+1. Open DocuMind AI in your browser.
+2. Create or select a workspace.
+3. Upload your PDF, DOCX or TXT documents.
+4. Click **Process Documents**.
 5. Wait for document processing to finish.
-6. Ask questions about your uploaded documents.
-7. View answers and their document sources.
-8. Preview or individually remove uploaded documents.
+6. Enter your question in the chat interface.
+7. Receive answers based on your uploaded documents.
 
-## RAG Pipeline
+You can manage your documents and chat with your document collection through the application.
 
-### Document Ingestion
+## 9. Data Storage
 
-```text
-Document Upload
-      |
-      v
-Document Loader
-      |
-      v
-Text Extraction
-      |
-      v
-Text Chunking
-      |
-      v
-Nomic Embeddings
-      |
-      v
-ChromaDB
-      |
-      v
-Persistent Storage
+DocuMind AI creates a `user_data` folder locally to store application data.
+
+It contains information such as:
+
+- Processed document vectors
+- ChromaDB databases
+- Workspace information
+- Chat history
+- Other application-generated data
+
+Your uploaded documents and processed data remain on your computer.
+
+**Important:** Do not upload your `user_data` folder to GitHub. It is generated locally for each user.
+
+## 10. Troubleshooting
+
+### Ollama connection error
+
+If you see:
+
+`Failed to connect to Ollama`
+
+Make sure Ollama is installed and running.
+
+Check installed models:
+
+```powershell
+ollama list
 ```
 
-### Retrieval and Generation
+If a model is missing, download it again:
 
-```text
-User Question
-      |
-      v
-MultiQueryRetriever
-      |
-      v
-Generate Alternative Queries
-      |
-      v
-MMR Retrieval
-      |
-      v
-ChromaDB
-      |
-      v
-Retrieved Chunks
-      |
-      v
-FlashRank Reranking
-      |
-      v
-Top Relevant Chunks
-      |
-      v
-Qwen 2.5
-      |
-      v
-Streaming Answer + Sources
+```powershell
+ollama pull qwen2.5:0.5b
+ollama pull nomic-embed-text
 ```
 
-## 7. Data Persistence
+### Python is not recognized
 
-The application automatically creates a `user_data` directory.
+Reinstall Python and make sure **Add Python to PATH** is selected.
 
-```text
-user_data/
-    |
-    ├── my_documents/
-    |       |
-    |       ├── chroma_db/
-    |       ├── manifest.json
-    |       └── chat_history.json
-    |
-    └── ranker_cache/
+### Dependencies are missing
+
+Activate your virtual environment and run:
+
+```powershell
+pip install -r requirements.txt
 ```
 
-- `chroma_db/`: Stores document embeddings and text.
-- `manifest.json`: Stores document information and extracted previews.
-- `chat_history.json`: Stores workspace conversations.
-- `ranker_cache/`: Stores the downloaded FlashRank model.
+### Application is not opening
 
-Documents and chat history persist after restarting the application.
+Check whether the Streamlit server is running. Restart it using:
 
-**Important:** Do not delete the `user_data` directory if you want to retain your stored documents and conversations.
+```powershell
+streamlit run app.py
+```
 
-## 8. Important Notes
+---
 
-- Qwen 2.5 and Nomic Embed Text run locally through Ollama.
-- FlashRank downloads its reranking model on first use.
-- An internet connection may be required for initial dependency and model downloads.
-- The application is currently designed for local use.
-- Workspace names provide organization, not user authentication.
-- Do not upload private documents to a publicly accessible deployment without implementing authentication and access controls.
+## 11. Stop the Application
 
-## License
+To stop DocuMind AI, return to the PowerShell terminal and press:
 
-Add your preferred open-source license before distributing the project.
+```text
+Ctrl + C
+```
+
+To use it again later, activate your virtual environment and run:
+
+```powershell
+streamlit run app.py
+```
+
+---
+
+**DocuMind AI – Your documents. Your AI. Your machine.**
